@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio?</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #1a1a1a, #000);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: white;
+        overflow: hidden;
+        transition: background 0.2s;
+    }
+
+    body.flash {
+        animation: flashRed 0.25s infinite alternate;
+    }
+
+    @keyframes flashRed {
+        from { background: #000; }
+        to { background: #7a0000; }
+    }
+
+    .app {
+        width: 100%;
+        max-width: 420px;
+        height: 100%;
+        padding: 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    h1 {
+        font-size: clamp(1.8rem, 6vw, 2.6rem);
+        margin-bottom: 35px;
+        line-height: 1.2;
+        text-shadow: 0 0 20px rgba(255,0,0,0.6);
+        word-wrap: break-word;
+
+        /* 🔥 THIS FIXES SPACE ISSUE */
+        white-space: pre-wrap;
+    }
+
+    button {
+        width: 90%;
+        max-width: 320px;
+        padding: 16px;
+        font-size: clamp(1rem, 4vw, 1.2rem);
+        font-weight: bold;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, #ff0000, #ff5e5e);
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(255,0,0,0.5);
+        transition: transform 0.15s;
+    }
+
+    button:active {
+        transform: scale(0.94);
+    }
+
+    .shake {
+        animation: shake 0.35s;
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        20% { transform: translateX(-12px); }
+        40% { transform: translateX(12px); }
+        60% { transform: translateX(-8px); }
+        80% { transform: translateX(8px); }
+        100% { transform: translateX(0); }
+    }
+
+    /* 💀 Emoji rain */
+    .emoji {
+        position: fixed;
+        top: -50px;
+        font-size: 2rem;
+        animation: fall linear forwards;
+        pointer-events: none;
+    }
+
+    @keyframes fall {
+        to {
+            transform: translateY(120vh) rotate(360deg);
+            opacity: 0;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1 id="text"></h1>
+    <button id="btn">Haa chaiye</button>
+</div>
+
+<script>
+    const textEl = document.getElementById("text");
+    const btn = document.getElementById("btn");
+
+    const steps = [
+        { text: "Portfolio    chaiye?", button: "Haa chaiye" },
+        { text: "Nhi    dunga", button: "Bhai   portfolio   dede" },
+        { text: "Baap    ka    portfolio    mangega", button: "Haa   mangunga" },
+        { text: "Chitra    ka    lund    lele    bsdk", button: null }
+    ];
+
+    let step = 0;
+    let fullscreenDone = false;
+
+    function clickSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 180;
+        osc.type = "square";
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+    }
+
+    function laughSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < 5; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.value = 300 + i * 120;
+            gain.gain.value = 0.12;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.12);
+            osc.stop(ctx.currentTime + i * 0.12 + 0.15);
+        }
+    }
+
+    function typeText(text) {
+        textEl.innerText = "";
+        let i = 0;
+        const t = setInterval(() => {
+            textEl.innerText += text[i];
+            i++;
+            if (i === text.length) clearInterval(t);
+        }, 35);
+    }
+
+    function vibrate() {
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+
+    function emojiRain() {
+        const emojis = ["💀", "😂", "🔥", "🤣"];
+        for (let i = 0; i < 30; i++) {
+            const e = document.createElement("div");
+            e.className = "emoji";
+            e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            e.style.left = Math.random() * 100 + "vw";
+            e.style.animationDuration = 2 + Math.random() * 2 + "s";
+            e.style.fontSize = 1.5 + Math.random() * 1.5 + "rem";
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 4000);
+        }
+    }
+
+    function goFullscreen() {
+        if (!fullscreenDone && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+            fullscreenDone = true;
+        }
+    }
+
+    function showStep() {
+        vibrate();
+        textEl.classList.remove("shake");
+        void textEl.offsetWidth;
+        textEl.classList.add("shake");
+
+        typeText(steps[step].text);
+
+        if (steps[step].button) {
+            btn.innerText = steps[step].button;
+            btn.style.display = "block";
+        } else {
+            btn.style.display = "none";
+        }
+
+        if (step === steps.length - 1) {
+            document.body.classList.add("flash");
+            laughSound();
+            emojiRain();
+        } else {
+            clickSound();
+        }
+    }
+
+    btn.addEventListener("click", () => {
+        goFullscreen();
+        step++;
+        showStep();
+    });
+
+    showStep();
+</script>
+
+</body>
+</html>
